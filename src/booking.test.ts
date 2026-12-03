@@ -212,3 +212,21 @@ describe('R-04 regression: helper functions are pinned directly', () => {
     expect(overlaps({ start: 650, end: 700 }, a)).toBe(true);
   });
 });
+
+describe('Issue #2: duration boundary regression', () => {
+  it('accepts 119 minutes', () => {
+    expect(check(700, 819)).toEqual({ kind: 'available' });
+  });
+
+  it('accepts the minimum duration of 1 minute', () => {
+    expect(check(700, 701)).toEqual({ kind: 'available' });
+  });
+
+  it('rejects 122 minutes and names the entered duration', () => {
+    const result = check(700, 822);
+    expect(result.kind).toBe('invalid');
+    if (result.kind === 'invalid') {
+      expect(result.reasons[0]).toContain('you entered 122 minutes');
+    }
+  });
+});
