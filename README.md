@@ -30,3 +30,13 @@ no login, no database, no backend. The user enters "now", a requested start and 
 
 ## Environment
 No environment variables or secrets are needed.
+
+## Contributing
+
+1. Open or pick an issue that describes the change.
+2. Create a branch from `main`: `fix/...`, `test/...` or `docs/...`.
+3. Keep the change small and focused on one issue.
+4. Before opening a pull request run `npm test`, `npm run lint` and `npm run typecheck`.
+5. Open a pull request and link the issue: use `Closes #N` if the PR fully resolves it, or `Refs #N` if it only relates to it. Describe what changed, why, and the risks.
+6. At least one reviewer leaves comments; the author replies; the reviewer approves or requests changes.
+7. Merge only after approval. Do not push directly to `main`.
