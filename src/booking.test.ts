@@ -244,3 +244,16 @@ describe('R-04 regression: helper functions are pinned directly', () => {
     expect(overlaps({ start: 650, end: 700 }, a)).toBe(true);
   });
 });
+
+describe('AI review finding #1: latest-end hint is capped at 24:00', () => {
+  it('does not suggest an end time after 24:00', () => {
+    // start 1400 + 120 = 1520 would be formatted as 25:20 without the cap.
+    expect(check(1400, 1530)).toMatchObject({
+      kind: 'invalid',
+      reasons: expect.arrayContaining([
+        'Duration must not exceed 120 minutes (you entered 130 minutes). ' +
+          'Shorten it by 10 min or end by 24:00 at the latest.',
+      ]),
+    });
+  });
+});
