@@ -58,7 +58,8 @@ export function checkAvailability(
   const duration = e - s;
   if (duration > 120) {
     reasons.push(
-      `Duration must not exceed 120 minutes (you entered ${duration} minutes).`
+      `Duration must not exceed 120 minutes (you entered ${duration} minutes). ` +
+        `Shorten it by ${duration - 120} min or end by ${toHHMM(Math.min(s + 120, 1440))} at the latest.`
     );
   }
 

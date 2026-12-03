@@ -56,9 +56,41 @@ describe('AC2: durations are limited to 120 minutes', () => {
     expect(check(700, 821)).toMatchObject({
       kind: 'invalid',
       reasons: [
-        'Duration must not exceed 120 minutes (you entered 121 minutes).',
+        'Duration must not exceed 120 minutes (you entered 121 minutes). ' +
+          'Shorten it by 1 min or end by 13:40 at the latest.',
       ],
     });
+  });
+
+  it('regression: 121-minute message names the excess and the latest valid end', () => {
+    // Issue #2: pins the improved feedback for the 121-minute boundary case.
+    const result = check(700, 821);
+    expect(result.kind).toBe('invalid');
+    if (result.kind === 'invalid') {
+      expect(result.reasons).toHaveLength(1);
+      expect(result.reasons[0]).toContain('you entered 121 minutes');
+      expect(result.reasons[0]).toContain('Shorten it by 1 min');
+      expect(result.reasons[0]).toContain('13:40');
+    }
+  });
+
+  it('regression: a longer request reports the correct excess', () => {
+    // Issue #2: 700-880 is 180 minutes, 60 over the limit; latest end is still 13:40.
+    expect(check(700, 880)).toEqual({
+      kind: 'invalid',
+      reasons: [
+        'Duration must not exceed 120 minutes (you entered 180 minutes). ' +
+          'Shorten it by 60 min or end by 13:40 at the latest.',
+      ],
+    });
+  });
+
+  it('regression: 120 minutes is still accepted and booking data is unchanged', () => {
+    // Issue #2 / AC5: the fix must not change the decision for exactly 120 minutes.
+    const bookings: Booking[] = FIXTURE_BOOKINGS.map((b) => Object.freeze({ ...b }));
+    const snapshot = structuredClone(bookings);
+    expect(check(700, 820, { bookings })).toEqual({ kind: 'available' });
+    expect(bookings).toEqual(snapshot);
   });
 
   it('accepts a duration of exactly 120 minutes', () => {
@@ -210,5 +242,18 @@ describe('R-04 regression: helper functions are pinned directly', () => {
     expect(overlaps(b, a)).toBe(false);
     expect(overlaps(a, { start: 650, end: 700 })).toBe(true);
     expect(overlaps({ start: 650, end: 700 }, a)).toBe(true);
+  });
+});
+
+describe('AI review finding #1: latest-end hint is capped at 24:00', () => {
+  it('does not suggest an end time after 24:00', () => {
+    // start 1400 + 120 = 1520 would be formatted as 25:20 without the cap.
+    expect(check(1400, 1530)).toMatchObject({
+      kind: 'invalid',
+      reasons: expect.arrayContaining([
+        'Duration must not exceed 120 minutes (you entered 130 minutes). ' +
+          'Shorten it by 10 min or end by 24:00 at the latest.',
+      ]),
+    });
   });
 });
