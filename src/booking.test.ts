@@ -245,6 +245,24 @@ describe('R-04 regression: helper functions are pinned directly', () => {
   });
 });
 
+describe('Issue #2: duration boundary regression', () => {
+  it('accepts 119 minutes', () => {
+    expect(check(700, 819)).toEqual({ kind: 'available' });
+  });
+
+  it('accepts the minimum duration of 1 minute', () => {
+    expect(check(700, 701)).toEqual({ kind: 'available' });
+  });
+
+  it('rejects 122 minutes and names the entered duration', () => {
+    const result = check(700, 822);
+    expect(result.kind).toBe('invalid');
+    if (result.kind === 'invalid') {
+      expect(result.reasons[0]).toContain('you entered 122 minutes');
+    }
+  });
+});
+
 describe('AI review finding #1: latest-end hint is capped at 24:00', () => {
   it('does not suggest an end time after 24:00', () => {
     // start 1400 + 120 = 1520 would be formatted as 25:20 without the cap.
